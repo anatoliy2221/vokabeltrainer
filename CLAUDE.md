@@ -14,3 +14,10 @@ Die wichtigste Datei ist **SPEC.md**. Lies sie vor jeder größeren Aufgabe.
 - Baue immer nur einen Schritt und erkläre danach in 3 Sätzen, was du gemacht hast.
 - Nutze nur erfundene Beispieldaten.
 - Halte dich an Version 1 aus SPEC.md. Frag nach, bevor du etwas Größeres hinzufügst.
+
+## Sicherheit
+
+- Schreibe nie Passwörter, Schlüssel oder Tokens in Code-Dateien. Geheimnisse stehen nur in .env.
+- Lies die .env nicht und zeig ihren Inhalt nie an.
+- Die .env muss immer in der .gitignore stehen.
+- Lade nichts zu GitHub hoch, ohne mich vorher zu fragen.
