@@ -564,7 +564,8 @@
                 testFragen.push({
                     frage: `Was bedeutet "${vokabel.deutsch}"?`,
                     richtig: vokabel.uebersetzung,
-                    falsch: falscheAntworten
+                    falsch: falscheAntworten,
+                    vokabel: vokabel
                 });
             });
 
@@ -575,7 +576,8 @@
 
         // Nächste Frage anzeigen
         function showNextFrage() {
-            // Feedback verstecken
+            // Feedback verstecken und Text zurücksetzen
+            document.getElementById('feedback-correct').textContent = 'Richtig! Gut gemacht!';
             document.getElementById('feedback-correct').classList.add('hidden');
             document.getElementById('feedback-wrong').classList.add('hidden');
             document.getElementById('naechste-frage-btn').style.display = 'none';
@@ -601,18 +603,34 @@
                 const button = document.createElement('button');
                 button.className = 'button button-small';
                 button.textContent = option;
-                button.onclick = () => checkAntwort(option, aktuelleFrage.richtig);
+                button.onclick = () => checkAntwort(option, aktuelleFrage.richtig, aktuelleFrage.vokabel);
                 optionenContainer.appendChild(button);
             });
         }
 
         // Antwort prüfen
-        function checkAntwort(gewählteAntwort, richtigeAntwort) {
+        function checkAntwort(gewählteAntwort, richtigeAntwort, vokabel) {
             if (gewählteAntwort === richtigeAntwort) {
                 // Richtig
+
+                // Zähler erhöhen: wie oft diese Vokabel hintereinander richtig war
+                if (vokabel.streak === undefined) {
+                    vokabel.streak = 0;
+                }
+                vokabel.streak = vokabel.streak + 1;
+
+                // Ab 3x hintereinander richtig gilt die Vokabel als gelernt
+                if (vokabel.streak >= 3 && !vokabel.gelernt) {
+                    vokabel.gelernt = true;
+                    document.getElementById('feedback-correct').textContent =
+                        `Richtig! Du hast "${vokabel.deutsch}" 3x richtig beantwortet – sie ist jetzt gelernt!`;
+                }
+
                 document.getElementById('feedback-correct').classList.remove('hidden');
                 document.getElementById('feedback-wrong').classList.add('hidden');
             } else {
+                // Falsch: Zähler für diese Vokabel zurücksetzen
+                vokabel.streak = 0;
                 // Falsch
                 document.getElementById('feedback-correct').classList.add('hidden');
                 document.getElementById('feedback-wrong').classList.remove('hidden');
@@ -621,6 +639,9 @@
 
             // "Nächste Frage" Button anzeigen
             document.getElementById('naechste-frage-btn').style.display = 'block';
+
+            // Vokabel-Tabelle aktualisieren, damit neue "Gelernt"-Status sichtbar sind
+            renderVokabelnTable(document.getElementById('niveau-filter').value);
         }
 
         // Nächste Frage laden
