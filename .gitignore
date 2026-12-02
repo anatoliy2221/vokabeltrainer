@@ -1,0 +1,16 @@
+# Private Dateien mit Passwörtern/Schlüsseln
+.env
+*.env
+
+# Betriebssystem-Dateien
+.DS_Store
+Thumbs.db
+
+# Editor- und Backup-Dateien
+*.log
+*.tmp
+*.swp
+*~
+
+# Node.js (falls später genutzt)
+node_modules/

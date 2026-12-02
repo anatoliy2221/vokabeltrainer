@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vokabeltrainer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-bottom: 15px;
+        }
+
+        .screen {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .button:hover {
+            background-color: #2980b9;
+        }
+
+        .button-secondary {
+            background-color: #95a5a6;
+        }
+
+        .button-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .button-small {
+            display: inline-block;
+            width: auto;
+            padding: 8px 16px;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .button-correct {
+            background-color: #2ecc71;
+        }
+
+        .button-wrong {
+            background-color: #e74c3c;
+        }
+
+        .nav-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        .status-gelernt {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .status-ungelernt {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .feedback {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            display: none;
+        }
+
+        .feedback-wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: none;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .progress-container {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: #bdc3c7;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2ecc71;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Startseite -->
+    <div id="startseite" class="screen active">
+        <h1>Vokabeltrainer</h1>
+        <p>Lerne Deutsch-Vokabeln mit Multiple-Choice-Tests und verfolge deinen Fortschritt.</p>
+
+        <div class="progress-container">
+            <p>Dein Fortschritt:</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="startseite-progress" style="width: 24%;"></div>
+            </div>
+            <p id="startseite-progress-text">Du hast 12 von 50 Vokabeln gelernt.</p>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="button" onclick="showScreen('vokabelliste')">Vokabeln lernen</button>
+            <button class="button" onclick="showScreen('vokabelliste')">Eigene Vokabeln verwalten</button>
+            <button class="button" onclick="showScreen('test')">Multiple-Choice Test starten</button>
+            <button class="button" onclick="showScreen('statistiken')">Statistiken anzeigen</button>
+            <button class="button button-secondary" onclick="showScreen('einstellungen')">Einstellungen</button>
+        </div>
+    </div>
+
+    <!-- Vokabelliste -->
+    <div id="vokabelliste" class="screen">
+        <h1>Vokabelliste</h1>
+
+        <div class="form-group">
+            <label for="niveau-filter">Niveau auswählen:</label>
+            <select id="niveau-filter" onchange="filterVokabeln()">
+                <option value="alle">Alle Niveaus</option>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+            </select>
+        </div>
+
+        <div class="card">
+            <h2>Neue Vokabel hinzufügen</h2>
+            <div class="form-group">
+                <label>Deutsches Wort:</label>
+                <input type="text" id="neue-vokabel-deutsch" placeholder="z. B. Haus">
+            </div>
+            <div class="form-group">
+                <label>Übersetzung:</label>
+                <input type="text" id="neue-vokabel-uebersetzung" placeholder="z. B. house">
+            </div>
+            <div class="form-group">
+                <label>Beispielsatz:</label>
+                <input type="text" id="neue-vokabel-beispiel" placeholder="z. B. Das Haus ist groß.">
+            </div>
+            <div class="form-group">
+                <label>Niveau:</label>
+                <select id="neue-vokabel-niveau">
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                    <option value="B2">B2</option>
+                </select>
+            </div>
+            <button class="button button-small" onclick="addVokabel()">Vokabel hinzufügen</button>
+        </div>
+
+        <h2>Deine Vokabeln</h2>
+        <table id="vokabeln-table">
+            <thead>
+                <tr>
+                    <th>Deutsch</th>
+                    <th>Übersetzung</th>
+                    <th>Beispiel</th>
+                    <th>Niveau</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="vokabeln-list">
+                <!-- Wird durch JavaScript gefüllt -->
+            </tbody>
+        </table>
+
+        <button class="button button-secondary" onclick="showScreen('startseite')">Zurück zur Startseite</button>
+    </div>
+
+    <!-- Test/Übung -->
+    <div id="test" class="screen">
+        <h1>Multiple-Choice Test</h1>
+
+        <div class="card">
+            <h2 id="test-frage">Was bedeutet "Haus"?</h2>
+
+            <div class="options-grid" id="test-optionen">
+                <!-- Wird durch JavaScript gefüllt -->
+            </div>
+
+            <div class="feedback feedback-correct" id="feedback-correct">
+                Richtig! Gut gemacht!
+            </div>
+            <div class="feedback feedback-wrong" id="feedback-wrong">
+                Falsch. Richtig wäre: <span id="richtige-antwort"></span>
+            </div>
+
+            <button class="button" onclick="nextFrage()" id="naechste-frage-btn" style="display: none;">Nächste Frage</button>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="button button-secondary" onclick="showScreen('startseite')">Test beenden</button>
+        </div>
+    </div>
+
+    <!-- Statistiken -->
+    <div id="statistiken" class="screen">
+        <h1>Dein Fortschritt</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-gesamt-gelernt">12</div>
+                <div class="stat-label">Gelernte Vokabeln</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-gesamt-gesamt">50</div>
+                <div class="stat-label">Gesamt</div>
+            </div>
+        </div>
+
+        <h2>Fortschritt nach Niveau</h2>
+
+        <div class="stat-card">
+            <h3>A1</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 50%;"></div>
+            </div>
+            <p><span id="stat-a1-gelernt">5</span> von <span id="stat-a1-gesamt">10</span> Vokabeln gelernt</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>A2</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 27%;"></div>
+            </div>
+            <p><span id="stat-a2-gelernt">4</span> von <span id="stat-a2-gesamt">15</span> Vokabeln gelernt</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>B1</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 13%;"></div>
+            </div>
+            <p><span id="stat-b1-gelernt">2</span> von <span id="stat-b1-gesamt">15</span> Vokabeln gelernt</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>B2</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 10%;"></div>
+            </div>
+            <p><span id="stat-b2-gelernt">1</span> von <span id="stat-b2-gesamt">10</span> Vokabeln gelernt</p>
+        </div>
+
+        <button class="button button-secondary" onclick="showScreen('startseite')">Zurück zur Startseite</button>
+    </div>
+
+    <!-- Einstellungen -->
+    <div id="einstellungen" class="screen">
+        <h1>Einstellungen</h1>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="sprache">Sprache der Übersetzungen:</label>
+                <select id="sprache">
+                    <option value="en">Englisch</option>
+                    <option value="es">Spanisch</option>
+                    <option value="fr">Französisch</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="standard-niveau">Standard-Niveau:</label>
+                <select id="standard-niveau">
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                    <option value="B2">B2</option>
+                </select>
+            </div>
+
+            <button class="button" onclick="saveEinstellungen()">Speichern</button>
+        </div>
+
+        <button class="button button-secondary" onclick="showScreen('startseite')">Zurück zur Startseite</button>
+    </div>
+
+    <script>
+        // Beispieldaten
+        const vokabeln = [
+            { deutsch: "Haus", uebersetzung: "house", beispiel: "Das Haus ist groß.", niveau: "A1", gelernt: true },
+            { deutsch: "Apfel", uebersetzung: "apple", beispiel: "Ich esse einen Apfel.", niveau: "A1", gelernt: true },
+            { deutsch: "Hund", uebersetzung: "dog", beispiel: "Der Hund bellt.", niveau: "A1", gelernt: true },
+            { deutsch: "Katze", uebersetzung: "cat", beispiel: "Die Katze schläft.", niveau: "A1", gelernt: true },
+            { deutsch: "Tisch", uebersetzung: "table", beispiel: "Der Tisch ist aus Holz.", niveau: "A1", gelernt: true },
+            { deutsch: "schnell", uebersetzung: "fast", beispiel: "Er läuft schnell.", niveau: "A2", gelernt: false },
+            { deutsch: "langsam", uebersetzung: "slow", beispiel: "Die Schnecke ist langsam.", niveau: "A2", gelernt: false },
+            { deutsch: "groß", uebersetzung: "big", beispiel: "Das Haus ist groß.", niveau: "A2", gelernt: false },
+            { deutsch: "klein", uebersetzung: "small", beispiel: "Der Ball ist klein.", niveau: "A2", gelernt: false },
+            { deutsch: "lesen", uebersetzung: "to read", beispiel: "Ich lese ein Buch.", niveau: "B1", gelernt: false },
+            { deutsch: "schreiben", uebersetzung: "to write", beispiel: "Ich schreibe einen Brief.", niveau: "B1", gelernt: false },
+            { deutsch: "verstehen", uebersetzung: "to understand", beispiel: "Ich verstehe dich.", niveau: "B1", gelernt: false },
+            { deutsch: "sprechen", uebersetzung: "to speak", beispiel: "Ich spreche Deutsch.", niveau: "B2", gelernt: false },
+            { deutsch: "hören", uebersetzung: "to listen", beispiel: "Ich höre Musik.", niveau: "B2", gelernt: false }
+        ];
+
+        // Testfragen
+        let testFragen = [];
+        let aktuelleFrageIndex = 0;
+
+        // Funktion zum Wechseln zwischen Bildschirmen
+        function showScreen(screenId) {
+            // Alle Bildschirme verstecken
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Gewünschten Bildschirm anzeigen
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            }
+
+            // Bei Test-Bildschirm: Frage laden
+            if (screenId === 'test') {
+                loadTestFragen();
+                showNextFrage();
+            }
+
+            // Bei Vokabelliste: Tabelle aktualisieren
+            if (screenId === 'vokabelliste') {
+                renderVokabelnTable();
+            }
+        }
+
+        // Vokabeln-Tabelle rendern
+        function renderVokabelnTable(filter = 'alle') {
+            const tbody = document.getElementById('vokabeln-list');
+            tbody.innerHTML = '';
+
+            const filteredVokabeln = filter === 'alle'
+                ? vokabeln
+                : vokabeln.filter(v => v.niveau === filter);
+
+            filteredVokabeln.forEach(vokabel => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${vokabel.deutsch}</td>
+                    <td>${vokabel.uebersetzung}</td>
+                    <td>${vokabel.beispiel}</td>
+                    <td>${vokabel.niveau}</td>
+                    <td class="${vokabel.gelernt ? 'status-gelernt' : 'status-ungelernt'}">
+                        ${vokabel.gelernt ? 'Gelernt' : 'Ungelernt'}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Filter für Vokabeln
+        function filterVokabeln() {
+            const filter = document.getElementById('niveau-filter').value;
+            renderVokabelnTable(filter);
+        }
+
+        // Vokabel hinzufügen (Dummy-Funktion)
+        function addVokabel() {
+            const deutsch = document.getElementById('neue-vokabel-deutsch').value;
+            const uebersetzung = document.getElementById('neue-vokabel-uebersetzung').value;
+            const beispiel = document.getElementById('neue-vokabel-beispiel').value;
+            const niveau = document.getElementById('neue-vokabel-niveau').value;
+
+            if (deutsch && uebersetzung) {
+                vokabeln.push({
+                    deutsch: deutsch,
+                    uebersetzung: uebersetzung,
+                    beispiel: beispiel || '',
+                    niveau: niveau,
+                    gelernt: false
+                });
+
+                // Felder zurücksetzen
+                document.getElementById('neue-vokabel-deutsch').value = '';
+                document.getElementById('neue-vokabel-uebersetzung').value = '';
+                document.getElementById('neue-vokabel-beispiel').value = '';
+
+                // Tabelle aktualisieren
+                renderVokabelnTable();
+
+                alert('Vokabel hinzugefügt! (Dummy - wird nicht gespeichert)');
+            } else {
+                alert('Bitte fülle mindestens Deutsch und Übersetzung aus.');
+            }
+        }
+
+        // Testfragen aus Vokabeln generieren
+        function loadTestFragen() {
+            testFragen = [];
+
+            // Für jede Vokabel eine Frage erstellen
+            vokabeln.forEach(vokabel => {
+                // 3 falsche Antworten aus anderen Vokabeln desselben Niveaus
+                const falscheAntworten = vokabeln
+                    .filter(v => v.niveau === vokabel.niveau && v.uebersetzung !== vokabel.uebersetzung)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3)
+                    .map(v => v.uebersetzung);
+
+                // Falls nicht genug falsche Antworten im selben Niveau
+                if (falscheAntworten.length < 3) {
+                    const alleAnderen = vokabeln
+                        .filter(v => v.uebersetzung !== vokabel.uebersetzung)
+                        .sort(() => 0.5 - Math.random())
+                        .slice(0, 3 - falscheAntworten.length)
+                        .map(v => v.uebersetzung);
+                    falscheAntworten.push(...alleAnderen);
+                }
+
+                testFragen.push({
+                    frage: `Was bedeutet "${vokabel.deutsch}"?`,
+                    richtig: vokabel.uebersetzung,
+                    falsch: falscheAntworten
+                });
+            });
+
+            // Mische die Fragen
+            testFragen.sort(() => 0.5 - Math.random());
+            aktuelleFrageIndex = 0;
+        }
+
+        // Nächste Frage anzeigen
+        function showNextFrage() {
+            // Feedback verstecken
+            document.getElementById('feedback-correct').classList.add('hidden');
+            document.getElementById('feedback-wrong').classList.add('hidden');
+            document.getElementById('naechste-frage-btn').style.display = 'none';
+
+            if (aktuelleFrageIndex >= testFragen.length) {
+                aktuelleFrageIndex = 0;
+            }
+
+            const aktuelleFrage = testFragen[aktuelleFrageIndex];
+
+            // Frage anzeigen
+            document.getElementById('test-frage').textContent = aktuelleFrage.frage;
+
+            // Optionen generieren
+            const optionenContainer = document.getElementById('test-optionen');
+            optionenContainer.innerHTML = '';
+
+            // Richtige und falsche Antworten mischen
+            const alleOptionen = [aktuelleFrage.richtig, ...aktuelleFrage.falsch]
+                .sort(() => 0.5 - Math.random());
+
+            alleOptionen.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'button button-small';
+                button.textContent = option;
+                button.onclick = () => checkAntwort(option, aktuelleFrage.richtig);
+                optionenContainer.appendChild(button);
+            });
+        }
+
+        // Antwort prüfen
+        function checkAntwort(gewählteAntwort, richtigeAntwort) {
+            if (gewählteAntwort === richtigeAntwort) {
+                // Richtig
+                document.getElementById('feedback-correct').classList.remove('hidden');
+                document.getElementById('feedback-wrong').classList.add('hidden');
+            } else {
+                // Falsch
+                document.getElementById('feedback-correct').classList.add('hidden');
+                document.getElementById('feedback-wrong').classList.remove('hidden');
+                document.getElementById('richtige-antwort').textContent = richtigeAntwort;
+            }
+
+            // "Nächste Frage" Button anzeigen
+            document.getElementById('naechste-frage-btn').style.display = 'block';
+        }
+
+        // Nächste Frage laden
+        function nextFrage() {
+            aktuelleFrageIndex++;
+            showNextFrage();
+        }
+
+        // Einstellungen speichern (Dummy-Funktion)
+        function saveEinstellungen() {
+            const sprache = document.getElementById('sprache').value;
+            const niveau = document.getElementById('standard-niveau').value;
+            alert(`Einstellungen gespeichert! (Dummy - Sprache: ${sprache}, Niveau: ${niveau})`);
+        }
+
+        // Initialisierung
+        document.addEventListener('DOMContentLoaded', function() {
+            renderVokabelnTable();
+        });
+    </script>
+</body>
+</html>

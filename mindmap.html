@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vokabeltrainer - Mind Map</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .mindmap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            position: relative;
+        }
+
+        .center {
+            width: 200px;
+            height: 200px;
+            background-color: #4a6fa5;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .branch {
+            position: absolute;
+            width: 250px;
+            text-align: center;
+        }
+
+        .branch-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .branch-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .branch-items li {
+            background-color: rgba(255, 255, 255, 0.8);
+            margin: 6px 0;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Farben für die Äste */
+        .branch-1 .branch-title { background-color: #e74c3c; }
+        .branch-2 .branch-title { background-color: #2ecc71; }
+        .branch-3 .branch-title { background-color: #f39c12; }
+        .branch-4 .branch-title { background-color: #9b59b6; }
+        .branch-5 .branch-title { background-color: #1abc9c; }
+
+        /* Positionen der Äste */
+        .branch-1 { top: 0; left: 50%; transform: translate(-50%, -100%); }
+        .branch-2 { top: 50%; right: 0; transform: translate(120%, -50%); }
+        .branch-3 { bottom: 0; left: 50%; transform: translate(-50%, 120%); }
+        .branch-4 { top: 50%; left: 0; transform: translate(-120%, -50%); }
+        .branch-5 { top: 15%; right: 15%; transform: translate(50%, 50%); }
+
+        /* Linien von der Mitte zu den Ästen */
+        .branch::before {
+            content: '';
+            position: absolute;
+            height: 2px;
+            background-color: #777;
+            z-index: -1;
+        }
+
+        .branch-1::before {
+            width: 0;
+            height: 120px;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .branch-2::before {
+            width: 120px;
+            height: 0;
+            top: 50%;
+            right: 100%;
+            transform: translateY(-50%);
+        }
+        .branch-3::before {
+            width: 0;
+            height: 120px;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .branch-4::before {
+            width: 120px;
+            height: 0;
+            top: 50%;
+            left: 100%;
+            transform: translateY(-50%);
+        }
+        .branch-5::before {
+            width: 100px;
+            height: 0;
+            top: 50%;
+            right: 100%;
+            transform: translateY(-50%) rotate(-45deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="mindmap">
+        <div class="center">Vokabeltrainer</div>
+
+        <!-- Wer nutzt sie -->
+        <div class="branch branch-1">
+            <div class="branch-title">Wer nutzt sie</div>
+            <ul class="branch-items">
+                <li>Deutschlernende</li>
+                <li>Niveau A1-B2</li>
+                <li>Erwachsene</li>
+                <li>Schüler:innen</li>
+                <li>Selbstlerner</li>
+            </ul>
+        </div>
+
+        <!-- Was kann sie -->
+        <div class="branch branch-2">
+            <div class="branch-title">Was kann sie</div>
+            <ul class="branch-items">
+                <li>Vokabeln lernen</li>
+                <li>Multiple-Choice-Tests</li>
+                <li>Eigene Listen erstellen</li>
+                <li>Vorgefertigte Listen</li>
+                <li>Audio-Aussprache</li>
+            </ul>
+        </div>
+
+        <!-- Welche Daten -->
+        <div class="branch branch-3">
+            <div class="branch-title">Welche Daten</div>
+            <ul class="branch-items">
+                <li>Deutsche Wörter</li>
+                <li>Übersetzungen</li>
+                <li>Beispielsätze</li>
+                <li>Audio-Dateien</li>
+                <li>Lernstatistiken</li>
+            </ul>
+        </div>
+
+        <!-- Welche Bildschirme -->
+        <div class="branch branch-4">
+            <div class="branch-title">Welche Bildschirme</div>
+            <ul class="branch-items">
+                <li>Startseite</li>
+                <li>Vokabelliste</li>
+                <li>Test/Übung</li>
+                <li>Statistiken</li>
+                <li>Einstellungen</li>
+            </ul>
+        </div>
+
+        <!-- Offene Fragen -->
+        <div class="branch branch-5">
+            <div class="branch-title">Offene Fragen</div>
+            <ul class="branch-items">
+                <li>Spaced Repetition?</li>
+                <li>Gamification?</li>
+                <li>Community-Features?</li>
+                <li>Offline-Modus?</li>
+                <li>Kosten?</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
